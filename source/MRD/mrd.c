@@ -33,6 +33,7 @@
 #include "safec_lib_common.h"
 #include "secure_wrapper.h"
 #include <unistd.h>
+#include <libnet.h>
 #include "ansc_platform.h"
 
 #define PNAME "/tmp/xpki_cert"
@@ -249,7 +250,13 @@ static void  mrd_updateMcastlistlifetime()
          WanMCastTable[i].mcastAliveCount--;
          if (WanMCastTable[i].mcastAliveCount == 0) 
          {
-	    v_secure_system("ip route delete %s table moca", WanMCastTable[i].ipAddr);
+	    char ipAddr[20] = {0};
+	    rc = memset_s(ipAddr, sizeof(ipAddr), 0, sizeof(ipAddr));
+	    ERR_CHK(rc);
+
+	    rc = strcpy_s(ipAddr, sizeof(ipAddr), WanMCastTable[i].ipAddr);
+	    route_delete_va_arg("%s table moca", ipAddr);
+
             rc =  memset_s(cmd,sizeof(cmd),0, sizeof(cmd));
             ERR_CHK(rc);
 	    snprintf(cmd, sizeof(cmd), "deleting stale wan route %s", WanMCastTable[i].ipAddr);
@@ -291,7 +298,12 @@ static void  mrd_updateMcastlistlifetime()
          LanMCastTable[i].mcastAliveCount--;
          if (LanMCastTable[i].mcastAliveCount == 0) 
          {
-            v_secure_system("ip route delete %s dev brlan0", LanMCastTable[i].ipAddr);
+	    char ipAddr[20] = {0};
+	    rc = memset_s(ipAddr, sizeof(ipAddr), 0, sizeof(ipAddr));
+	    ERR_CHK(rc);
+
+	    rc = strcpy_s(ipAddr, sizeof(ipAddr), LanMCastTable[i].ipAddr);
+            route_delete_va_arg("%s dev brlan0", ipAddr);
             rc =  memset_s(cmd,sizeof(cmd),0, sizeof(cmd));
             ERR_CHK(rc);
 	    snprintf(cmd, sizeof(cmd), "deleting stale lan route %s", LanMCastTable[i].ipAddr);
@@ -384,12 +396,17 @@ static int mrd_wlistInit()
       // Clean up all routes and arp entries 
       for (i=0; i<WanMCcount; i++) 
       {
-	 v_secure_system("ip route delete %s table moca", WanMCastTable[i].ipAddr);
+	 char ipAddr[20] = {0};
+	 rc = memset_s(ipAddr, sizeof(ipAddr), 0, sizeof(ipAddr));
+	 ERR_CHK(rc);
+
+	 rc = strcpy_s(ipAddr, sizeof(ipAddr), WanMCastTable[i].ipAddr);
+	 route_delete_va_arg("%s table moca", ipAddr);
 	 v_secure_system("arp -d  %s", WanMCastTable[i].ipAddr);
          rc = memset_s(WanMCastTable[i].ipAddr, sizeof(WanMCastTable[i].ipAddr),0, sizeof(WanMCastTable[i].ipAddr));
          ERR_CHK(rc);
          WanMCastTable[i].mcastStatus=0;
-         WanMCastTable[i].mcastAliveCount=0;
+         WanMCastTable[i].mcastAliveCount=0;       
       }
       WanMCcount = 0;
    }
@@ -583,7 +600,7 @@ int main()
 	     LanMCcount++;
              if (!strncmp(buf, "169.", 4)) 
              {
-                v_secure_system("ip route add %s dev brlan0", buf);
+                route_add_va_arg("%s dev brlan0",buf);
              }
 	     v_secure_system("arp -i brlan10 -Ds %s brlan0 pub", buf);
              snprintf(logbuf, sizeof(logbuf), "route and arp added for ip address %s \n", buf);
@@ -662,7 +679,7 @@ int main()
              {
                 if (!strncmp(buf, "169.", 4)) 
                 {
-	           v_secure_system("ip route add %s dev brlan10 table moca", buf);
+	           route_add_va_arg("%s dev brlan10 table moca",buf);
                 }
 	        v_secure_system("arp -i brlan0 -Ds %s brlan10 pub", buf);
                 snprintf(logbuf, sizeof(logbuf), "ip address %s added to mcast list \n", buf);
@@ -672,7 +689,7 @@ int main()
              {
                 if (!strncmp(buf, "169.", 4)) 
                 {
-	           v_secure_system("ip route delete %s table moca", buf);
+	            route_delete_va_arg("%s table moca", buf);
                 }
 	        v_secure_system("arp -d %s", buf);
                 snprintf(logbuf, sizeof(logbuf), "ip address %s deleted from mcast list \n", buf);

@@ -23,4 +23,4 @@ ACLOCAL_AMFLAGS = -I m4
 bin_PROGRAMS = MRD
 
 MRD_SOURCES = mrd.c
-MRD_LDFLAGS = -lccsp_common -lsecure_wrapper
+MRD_LDFLAGS = -lccsp_common -lsecure_wrapper -lnet
