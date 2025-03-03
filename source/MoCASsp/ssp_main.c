@@ -222,23 +222,14 @@ void sig_handler(int sig)
 int drop_root(void)
 {
   int retval = 0;
-  bool blocklist_ret = false;
-  blocklist_ret = isBlocklisted();
-  if(blocklist_ret)
-  {
-    CcspTraceInfo(("NonRoot feature is disabled\n"));
-  }
-  else
-  {
-    CcspTraceInfo(("NonRoot feature is enabled, dropping root privileges for CcspMoCA process\n"));
-    if(init_capability() != NULL) {
-       if(drop_root_caps(&appcaps) != -1) {
-          if(update_process_caps(&appcaps) != -1) {
-             read_capability(&appcaps);
-             retval = 1;
-          }
-       }
-    }
+  CcspTraceInfo(("NonRoot feature is enabled, dropping root privileges for CcspMoCA process\n"));
+  if(init_capability() != NULL) {
+     if(drop_root_caps(&appcaps) != -1) {
+        if(update_process_caps(&appcaps) != -1) {
+           read_capability(&appcaps);
+           retval = 1;
+        }
+     }
   }
   return retval;
 }
